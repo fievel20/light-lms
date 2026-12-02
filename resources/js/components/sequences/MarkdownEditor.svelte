@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { page } from '@inertiajs/svelte';
     import Bold from '@lucide/svelte/icons/bold';
     import Heading2 from '@lucide/svelte/icons/heading-2';
     import ImagePlus from '@lucide/svelte/icons/image-plus';
@@ -47,6 +48,13 @@
     let textarea: HTMLTextAreaElement | undefined = $state();
     let fileInput: HTMLInputElement | undefined = $state();
     let attachmentInput: HTMLInputElement | undefined = $state();
+
+    // Accepted attachments, from the server (config/attachments.php).
+    const attachmentAccept = $derived(
+        ((page.props.attachmentExtensions as string[] | null) ?? [])
+            .map((extension) => `.${extension}`)
+            .join(','),
+    );
     // On phones, one pane at a time; side by side from lg.
     let tab: 'write' | 'preview' = $state('write');
     let html = $state('');
@@ -281,7 +289,7 @@
         <input
             bind:this={attachmentInput}
             type="file"
-            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.txt,.csv,.zip,.mp3,.mp4"
+            accept={attachmentAccept}
             multiple
             class="hidden"
             onchange={(event) => {

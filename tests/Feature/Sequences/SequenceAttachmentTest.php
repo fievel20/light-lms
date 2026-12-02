@@ -102,3 +102,51 @@ it('copie les pièces jointes avec la séquence, et les efface avec elle', funct
     Storage::disk('local')->assertMissing($attachment->path);
     Storage::disk('local')->assertExists($copied->path);
 });
+
+it('accepte les scripts et carnets Python, à télécharger', function () {
+    $script = attachToSequence($this->sequence, 'exercice.py');
+    $notebook = attachToSequence($this->sequence, 'cours.ipynb');
+
+    expect($script->mime_type)->toBe('text/x-python')
+        ->and($notebook->mime_type)->toBe('application/x-ipynb+json');
+
+    $this->get(route('sequences.attachments.show', [$this->sequence, $script]))
+        ->assertOk()
+        ->assertHeader('Content-Disposition', 'attachment; filename=exercice.py');
+});
+
+it('suit la configuration : une extension refusée l’emporte, une extension ajoutée est acceptée', function () {
+    config([
+        'attachments.accepted' => [...config('attachments.accepted'), 'r' => 'application/octet-stream'],
+        'attachments.refused' => [...config('attachments.refused'), 'zip'],
+    ]);
+
+    attachToSequence($this->sequence, 'analyse.r');
+
+    $this->postJson(route('sequences.attachments.store', $this->sequence), ['file' => UploadedFile::fake()->create('archive.zip', 10)])
+        ->assertJsonValidationErrors('file');
+});
+
+it('lit dans le .env les extensions ajoutées et refusées', function () {
+    putenv('ATTACHMENTS_ACCEPTED=r, .SQL');
+    putenv('ATTACHMENTS_REFUSED=zip');
+
+    try {
+        $config = require config_path('attachments.php');
+    } finally {
+        putenv('ATTACHMENTS_ACCEPTED');
+        putenv('ATTACHMENTS_REFUSED');
+    }
+
+    expect($config['accepted'])->toHaveKeys(['r', 'sql', 'py'])
+        ->and($config['refused'])->toContain('zip', 'php', 'html');
+});
+
+it('donne la liste des extensions acceptées aux pages du formateur seulement', function () {
+    $this->actingAs($this->trainer)->get(route('sequences.index'))
+        ->assertInertia(fn ($page) => $page->where('attachmentExtensions', fn ($list) => collect($list)->contains('py') && ! collect($list)->contains('html')));
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('dashboard'))
+        ->assertInertia(fn ($page) => $page->where('attachmentExtensions', null));
+});

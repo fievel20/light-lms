@@ -17,24 +17,6 @@ export const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const IMAGES = ['png', 'jpg', 'jpeg', 'gif', 'webp'];
 
-const ATTACHMENTS = [
-    'pdf',
-    'doc',
-    'docx',
-    'xls',
-    'xlsx',
-    'ppt',
-    'pptx',
-    'odt',
-    'ods',
-    'odp',
-    'txt',
-    'csv',
-    'zip',
-    'mp3',
-    'mp4',
-];
-
 /** ![alt](target "title") or [text](target): group 1 is "!" for an image. */
 const LINK =
     /(!?)\[((?:[^\][]|\[[^\]]*\])*)\]\(\s*(<[^>]*>|[^)\s]+)((?:\s+(?:"[^"]*"|'[^']*'))?\s*)\)/g;
@@ -122,6 +104,8 @@ async function walk(
 /** The sequences to create, in the order of their paths (1-…, 2-…, 10-…). */
 export async function planImport(
     files: Map<string, File>,
+    // Accepted attachments, from the server (config/attachments.php).
+    attachments: string[],
 ): Promise<PlannedSequence[]> {
     const markdown = [...files.keys()]
         .filter((path) => /\.(md|markdown)$/i.test(path))
@@ -138,7 +122,7 @@ export async function planImport(
                 path,
                 title,
                 content,
-                refs: findRefs(content, path, files),
+                refs: findRefs(content, path, files, attachments),
             };
         }),
     );
@@ -193,9 +177,10 @@ function findRefs(
     content: string,
     mdPath: string,
     files: Map<string, File>,
+    attachments: string[],
 ): FileRef[] {
     const refs = new Map<string, FileRef>();
-    collectRefs(content, mdPath, files, refs);
+    collectRefs(content, mdPath, files, attachments, refs);
 
     return [...refs.values()];
 }
@@ -208,10 +193,11 @@ function collectRefs(
     content: string,
     mdPath: string,
     files: Map<string, File>,
+    attachments: string[],
     refs: Map<string, FileRef>,
 ): void {
     for (const match of content.matchAll(LINK)) {
-        collectRefs(match[2], mdPath, files, refs);
+        collectRefs(match[2], mdPath, files, attachments, refs);
 
         const target = match[3];
         const clean = cleanTarget(target);
@@ -231,7 +217,7 @@ function collectRefs(
         if (
             match[1] === '!'
                 ? kind !== 'image'
-                : kind === 'attachment' && !ATTACHMENTS.includes(extension)
+                : kind === 'attachment' && !attachments.includes(extension)
         ) {
             if (match[1] !== '!' && /^(md|markdown)$/.test(extension)) {
                 // A link to another lesson: left as it is.
