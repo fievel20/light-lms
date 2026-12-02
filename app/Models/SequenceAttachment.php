@@ -26,29 +26,37 @@ class SequenceAttachment extends Model
     public const string DISK = SequenceImage::DISK;
 
     /**
-     * Allowed files, by extension, with the type they are served with.
-     * No HTML, SVG or script: nothing the browser would run.
+     * Accepted files, by extension, with the type they are served with:
+     * config/attachments.php (refused extensions win over accepted ones).
+     *
+     * @return array<string, string>
      */
-    public const array TYPES = [
-        'pdf' => 'application/pdf',
-        'doc' => 'application/msword',
-        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'xls' => 'application/vnd.ms-excel',
-        'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'ppt' => 'application/vnd.ms-powerpoint',
-        'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-        'odt' => 'application/vnd.oasis.opendocument.text',
-        'ods' => 'application/vnd.oasis.opendocument.spreadsheet',
-        'odp' => 'application/vnd.oasis.opendocument.presentation',
-        'txt' => 'text/plain',
-        'csv' => 'text/csv',
-        'zip' => 'application/zip',
-        'mp3' => 'audio/mpeg',
-        'mp4' => 'video/mp4',
-    ];
+    public static function types(): array
+    {
+        /** @var array<string, string> $accepted */
+        $accepted = config('attachments.accepted', []);
+        /** @var list<string> $refused */
+        $refused = config('attachments.refused', []);
 
-    /** Opened in the browser; the others are downloaded. */
-    public const array INLINE = ['pdf', 'txt', 'mp3', 'mp4'];
+        return array_diff_key($accepted, array_flip($refused));
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function extensions(): array
+    {
+        return array_keys(self::types());
+    }
+
+    /** Opened in the browser rather than downloaded. */
+    public function opensInBrowser(): bool
+    {
+        /** @var list<string> $inline */
+        $inline = config('attachments.inline', []);
+
+        return in_array($this->extension(), $inline, true);
+    }
 
     /**
      * @return BelongsTo<Sequence, $this>

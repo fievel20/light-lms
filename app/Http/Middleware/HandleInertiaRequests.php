@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\SequenceAttachment;
 use App\Models\User;
 use App\Support\CurrentPromotion;
 use App\Support\ObserverMode;
@@ -51,6 +52,10 @@ class HandleInertiaRequests extends Middleware
             // A promotion's demo account: everything is emptied at logout.
             'demo' => fn () => $request->user() instanceof User && $request->user()->isDemo(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            // Files a sequence accepts as attachments (config/attachments.php).
+            'attachmentExtensions' => fn () => $request->user() instanceof User && $request->user()->isTrainer()
+                ? SequenceAttachment::extensions()
+                : null,
             'promotionSwitcher' => function () use ($request) {
                 $user = $request->user();
 

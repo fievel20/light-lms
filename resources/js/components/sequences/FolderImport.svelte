@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Link, router } from '@inertiajs/svelte';
+    import { Link, page, router } from '@inertiajs/svelte';
     import CircleAlert from '@lucide/svelte/icons/circle-alert';
     import CircleCheck from '@lucide/svelte/icons/circle-check';
     import FolderUp from '@lucide/svelte/icons/folder-up';
@@ -34,7 +34,10 @@
         results = [];
 
         try {
-            plan = await planImport(await files);
+            plan = await planImport(
+                await files,
+                (page.props.attachmentExtensions as string[] | null) ?? [],
+            );
         } finally {
             reading = false;
         }

@@ -19,11 +19,12 @@ class SequenceAttachmentController extends Controller
 {
     public function store(Request $request, Sequence $sequence): JsonResponse
     {
+        // Accepted and refused files: config/attachments.php.
         $request->validate(
             ['file' => [
                 'required',
                 'file',
-                'extensions:'.implode(',', array_keys(SequenceAttachment::TYPES)),
+                'extensions:'.implode(',', SequenceAttachment::extensions()),
                 'max:'.SequenceImageController::MAX_SIZE,
             ]],
             attributes: ['file' => 'pièce jointe'],
@@ -40,7 +41,7 @@ class SequenceAttachmentController extends Controller
             'path' => $path,
             'original_name' => $file->getClientOriginalName(),
             // By extension: what the browser is told, never guessed from the content.
-            'mime_type' => SequenceAttachment::TYPES[$extension],
+            'mime_type' => SequenceAttachment::types()[$extension],
             'size' => $file->getSize(),
         ]);
 
@@ -55,8 +56,6 @@ class SequenceAttachmentController extends Controller
         // Learners only get the files of the sequences opened to them.
         abort_unless($sequence->isReadableBy($user), 404);
 
-        $inline = in_array($attachment->extension(), SequenceAttachment::INLINE, true);
-
         return Storage::disk(SequenceAttachment::DISK)->response(
             $attachment->path,
             $attachment->original_name,
@@ -65,7 +64,7 @@ class SequenceAttachmentController extends Controller
                 'Cache-Control' => 'private, max-age=604800, immutable',
                 'X-Content-Type-Options' => 'nosniff',
             ],
-            $inline ? 'inline' : 'attachment',
+            $attachment->opensInBrowser() ? 'inline' : 'attachment',
         );
     }
 }
