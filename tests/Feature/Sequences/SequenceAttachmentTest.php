@@ -128,14 +128,35 @@ it('suit la configuration : une extension refusée l’emporte, une extension aj
 });
 
 it('lit dans le .env les extensions ajoutées et refusées', function () {
-    putenv('ATTACHMENTS_ACCEPTED=r, .SQL');
-    putenv('ATTACHMENTS_REFUSED=zip');
+    $values = ['ATTACHMENTS_ACCEPTED' => 'r, .SQL', 'ATTACHMENTS_REFUSED' => 'zip'];
+    $saved = [];
+
+    // env() reads $_SERVER and $_ENV before putenv(): a .env copied from
+    // .env.example (as in the CI) holds these keys, empty.
+    foreach ($values as $key => $value) {
+        $saved[$key] = [$_SERVER[$key] ?? null, $_ENV[$key] ?? null, getenv($key)];
+        $_SERVER[$key] = $_ENV[$key] = $value;
+        putenv("{$key}={$value}");
+    }
 
     try {
         $config = require config_path('attachments.php');
     } finally {
-        putenv('ATTACHMENTS_ACCEPTED');
-        putenv('ATTACHMENTS_REFUSED');
+        foreach ($saved as $key => [$server, $env, $process]) {
+            if ($server === null) {
+                unset($_SERVER[$key]);
+            } else {
+                $_SERVER[$key] = $server;
+            }
+
+            if ($env === null) {
+                unset($_ENV[$key]);
+            } else {
+                $_ENV[$key] = $env;
+            }
+
+            putenv($process === false ? $key : "{$key}={$process}");
+        }
     }
 
     expect($config['accepted'])->toHaveKeys(['r', 'sql', 'py'])
