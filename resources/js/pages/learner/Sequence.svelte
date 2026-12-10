@@ -17,6 +17,7 @@
     import QuizBlock from '@/components/quiz/QuizBlock.svelte';
     import { Button } from '@/components/ui/button';
     import { Spinner } from '@/components/ui/spinner';
+    import { copyCode } from '@/lib/copy-code';
     import { formatDate } from '@/lib/dates';
     import type { QuizSummary } from '@/lib/quiz';
     import { cn, toUrl } from '@/lib/utils';
@@ -96,7 +97,7 @@
         {onclick}
     >
         {#each sequence.html_parts as part, index (index)}
-            <div class="markdown">{@html part}</div>
+            <div class="markdown" {@attach copyCode}>{@html part}</div>
             {#if quiz && (index < sequence.html_parts.length - 1 || sequence.html_parts.length === 1)}
                 <QuizBlock {quiz} closed={promotion.archived} />
             {/if}
