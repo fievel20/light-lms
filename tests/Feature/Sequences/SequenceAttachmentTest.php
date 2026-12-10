@@ -127,20 +127,28 @@ it('suit la configuration : une extension refusée l’emporte, une extension aj
         ->assertJsonValidationErrors('file');
 });
 
-it('lit dans le .env les extensions ajoutées et refusées', function () {
-    $values = ['ATTACHMENTS_ACCEPTED' => 'r, .SQL', 'ATTACHMENTS_REFUSED' => 'zip'];
+/**
+ * config/attachments.php as read with these .env values (put back after).
+ *
+ * @param  array<string, string>  $values
+ * @return array{accepted: array<string, string>, refused: list<string>, inline: list<string>}
+ */
+function attachmentsConfigWith(array $values): array
+{
+    $keys = ['ATTACHMENTS_ACCEPTED', 'ATTACHMENTS_REFUSED'];
     $saved = [];
 
     // env() reads $_SERVER and $_ENV before putenv(): a .env copied from
     // .env.example (as in the CI) holds these keys, empty.
-    foreach ($values as $key => $value) {
+    foreach ($keys as $key) {
         $saved[$key] = [$_SERVER[$key] ?? null, $_ENV[$key] ?? null, getenv($key)];
+        $value = $values[$key] ?? '';
         $_SERVER[$key] = $_ENV[$key] = $value;
         putenv("{$key}={$value}");
     }
 
     try {
-        $config = require config_path('attachments.php');
+        return require config_path('attachments.php');
     } finally {
         foreach ($saved as $key => [$server, $env, $process]) {
             if ($server === null) {
@@ -158,9 +166,40 @@ it('lit dans le .env les extensions ajoutées et refusées', function () {
             putenv($process === false ? $key : "{$key}={$process}");
         }
     }
+}
+
+it('lit dans le .env les extensions ajoutées et refusées', function () {
+    $config = attachmentsConfigWith(['ATTACHMENTS_ACCEPTED' => 'r, .SQL', 'ATTACHMENTS_REFUSED' => 'zip']);
 
     expect($config['accepted'])->toHaveKeys(['r', 'sql', 'py'])
         ->and($config['refused'])->toContain('zip', 'php', 'html');
+});
+
+it('laisse le .env accepter une extension refusée par défaut, sauf si le .env la refuse aussi', function () {
+    $config = attachmentsConfigWith(['ATTACHMENTS_ACCEPTED' => 'html,htm']);
+
+    expect($config['accepted'])->toHaveKey('html', 'application/octet-stream')
+        ->and($config['refused'])->not->toContain('html')->not->toContain('htm')->toContain('php', 'svg');
+
+    $both = attachmentsConfigWith(['ATTACHMENTS_ACCEPTED' => 'html', 'ATTACHMENTS_REFUSED' => 'html']);
+
+    expect($both['refused'])->toContain('html');
+});
+
+it('fait toujours télécharger une page web acceptée, jamais l’ouvrir', function () {
+    config([
+        'attachments.accepted' => [...config('attachments.accepted'), 'html' => 'application/octet-stream'],
+        'attachments.refused' => array_values(array_diff(config('attachments.refused'), ['html'])),
+        // Even listed here by mistake.
+        'attachments.inline' => [...config('attachments.inline'), 'html'],
+    ]);
+
+    $page = attachToSequence($this->sequence, 'exercice.html');
+
+    $this->get(route('sequences.attachments.show', [$this->sequence, $page]))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/octet-stream')
+        ->assertHeader('Content-Disposition', 'attachment; filename=exercice.html');
 });
 
 it('donne la liste des extensions acceptées aux pages du formateur seulement', function () {
