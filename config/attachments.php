@@ -9,8 +9,10 @@
 | by extension. A refused extension wins over an accepted one.
 |
 | On a server, without changing this file (it comes with each release):
-|   ATTACHMENTS_ACCEPTED="r,sql"      adds accepted extensions
-|   ATTACHMENTS_REFUSED="zip"         adds refused extensions
+|   ATTACHMENTS_ACCEPTED="html,r"     adds accepted extensions; one that is
+|                                     refused below by default is let through
+|                                     (always downloaded, never opened)
+|   ATTACHMENTS_REFUSED="zip"         adds refused extensions (wins over all)
 | in the .env file, then: php artisan config:cache
 |
 */
@@ -53,13 +55,17 @@ return [
     | run when opened.
     */
     'refused' => [
-        'php', 'phtml', 'phar', 'html', 'htm', 'xhtml', 'svg', 'js', 'mjs',
-        'exe', 'msi', 'bat', 'cmd', 'com', 'scr', 'ps1', 'vbs', 'sh', 'jar', 'apk', 'dll',
+        // The server's own choice (ATTACHMENTS_ACCEPTED) lifts a default refusal.
+        ...array_values(array_diff([
+            'php', 'phtml', 'phar', 'html', 'htm', 'xhtml', 'svg', 'js', 'mjs',
+            'exe', 'msi', 'bat', 'cmd', 'com', 'scr', 'ps1', 'vbs', 'sh', 'jar', 'apk', 'dll',
+        ], $list('ATTACHMENTS_ACCEPTED'))),
         ...$list('ATTACHMENTS_REFUSED'),
     ],
 
     /*
-    | Opened in the browser; every other file is downloaded.
+    | Opened in the browser; every other file is downloaded. Web pages and
+    | scripts never are (SequenceAttachment::NEVER_INLINE), whatever this says.
     */
     'inline' => ['pdf', 'txt', 'mp3', 'mp4'],
 

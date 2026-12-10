@@ -26,6 +26,12 @@ class SequenceAttachment extends Model
     public const string DISK = SequenceImage::DISK;
 
     /**
+     * Opened by the browser, these would run their scripts as the reader
+     * (on this site, with their session): always downloaded instead.
+     */
+    public const array NEVER_INLINE = ['html', 'htm', 'xhtml', 'xht', 'svg', 'xml', 'js', 'mjs', 'php', 'phtml'];
+
+    /**
      * Accepted files, by extension, with the type they are served with:
      * config/attachments.php (refused extensions win over accepted ones).
      *
@@ -55,7 +61,8 @@ class SequenceAttachment extends Model
         /** @var list<string> $inline */
         $inline = config('attachments.inline', []);
 
-        return in_array($this->extension(), $inline, true);
+        return in_array($this->extension(), $inline, true)
+            && ! in_array($this->extension(), self::NEVER_INLINE, true);
     }
 
     /**
