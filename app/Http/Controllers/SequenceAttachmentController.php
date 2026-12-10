@@ -56,14 +56,26 @@ class SequenceAttachmentController extends Controller
         // Learners only get the files of the sequences opened to them.
         abort_unless($sequence->isReadableBy($user), 404);
 
+        $headers = [
+            'Content-Type' => $attachment->mime_type,
+            'Cache-Control' => 'private, max-age=604800, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+        ];
+
+        if ($attachment->isPage()) {
+            // Opened, but sandboxed: its scripts never run as the reader.
+            $headers = [
+                ...$headers,
+                'Content-Type' => 'text/html',
+                'Content-Security-Policy' => SequenceAttachment::PAGE_SANDBOX,
+                'Referrer-Policy' => 'no-referrer',
+            ];
+        }
+
         return Storage::disk(SequenceAttachment::DISK)->response(
             $attachment->path,
             $attachment->original_name,
-            [
-                'Content-Type' => $attachment->mime_type,
-                'Cache-Control' => 'private, max-age=604800, immutable',
-                'X-Content-Type-Options' => 'nosniff',
-            ],
+            $headers,
             $attachment->opensInBrowser() ? 'inline' : 'attachment',
         );
     }

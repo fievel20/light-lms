@@ -119,8 +119,10 @@ Menu **Séquences** (sur mobile : lien sous le titre de la page Promotions). Une
 - Les adresses web deviennent des liens, ouverts dans un nouvel onglet.
 - Les **icônes** s'insèrent avec le bouton 🙂 : d'abord les tiennes (menu **Icônes**, voir ci-dessous), puis les emojis courants (🎯 objectif, 🔥 difficulté, 💡 astuce, ⚠️ attention…).
 - Les **images** (JPEG, PNG, WebP ou GIF, 5 Mo maximum) s'ajoutent avec le bouton image, par glisser-déposer ou en **collant une capture** (Ctrl+V) dans l'éditeur. Il faut avoir enregistré la séquence une première fois. Elles ne sont visibles que par les personnes connectées.
-- Les **pièces jointes** (PDF, Word, Excel, PowerPoint, LibreOffice, texte, CSV, ZIP, MP3, MP4, scripts Python `.py` et carnets `.ipynb` ; 5 Mo maximum ; liste réglable, voir l'architecture) s'ajoutent avec le bouton trombone ou en glissant le fichier dans l'éditeur : un lien de téléchargement est inséré. Les apprenants les ouvrent depuis la séquence (les PDF dans un nouvel onglet) ; comme les images, elles ne sont visibles que dans les séquences qui leur sont ouvertes.
+- Les **pièces jointes** (PDF, Word, Excel, PowerPoint, LibreOffice, texte, CSV, ZIP, MP3, MP4, scripts Python `.py` et carnets `.ipynb` ; 5 Mo maximum ; liste réglable, voir l'architecture) s'ajoutent avec le bouton trombone ou en glissant le fichier dans l'éditeur : un lien de téléchargement est inséré. Les apprenants les ouvrent depuis la séquence (les PDF et les pages HTML dans un nouvel onglet) ; comme les images, elles ne sont visibles que dans les séquences qui leur sont ouvertes.
 - **Dupliquer** (sur la page de la séquence) crée une copie, images et pièces jointes comprises, à modifier pour en faire une variante (« Google Lens 2 »…).
+
+**Pages HTML.** Si l'administrateur les autorise sur le serveur (`ATTACHMENTS_ACCEPTED="html,htm"`), une page HTML jointe s'ouvre directement dans le navigateur, isolée du reste du site par sécurité : ses scripts fonctionnent, mais elle ne peut ni garder de données dans le navigateur (`localStorage`), ni accéder au compte de l'apprenant. Préfère une page en **un seul fichier** (styles et scripts dedans) : les fichiers à côté d'elle ne sont pas servis.
 
 **Importer un dossier.** En haut de la liste des séquences, **glisse un dossier** de cours depuis ton ordinateur (ou **Choisir un dossier**) :
 

@@ -26,10 +26,23 @@ class SequenceAttachment extends Model
     public const string DISK = SequenceImage::DISK;
 
     /**
-     * Opened by the browser, these would run their scripts as the reader
-     * (on this site, with their session): always downloaded instead.
+     * Web pages (exercises, animations…): opened in the browser, but in a
+     * sandbox, cut off from the site and the reader's session.
      */
-    public const array NEVER_INLINE = ['html', 'htm', 'xhtml', 'xht', 'svg', 'xml', 'js', 'mjs', 'php', 'phtml'];
+    public const array PAGES = ['html', 'htm', 'xhtml', 'xht'];
+
+    /**
+     * The sandbox of a page: its scripts, forms and pop-ups work, but it
+     * gets an origin of its own (no allow-same-origin), so it cannot read
+     * the site nor act with the reader's session.
+     */
+    public const string PAGE_SANDBOX = 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads';
+
+    /**
+     * Opened by the browser, these would run as the reader: always
+     * downloaded instead.
+     */
+    public const array NEVER_INLINE = ['svg', 'xml', 'js', 'mjs', 'php', 'phtml'];
 
     /**
      * Accepted files, by extension, with the type they are served with:
@@ -61,8 +74,14 @@ class SequenceAttachment extends Model
         /** @var list<string> $inline */
         $inline = config('attachments.inline', []);
 
-        return in_array($this->extension(), $inline, true)
-            && ! in_array($this->extension(), self::NEVER_INLINE, true);
+        return $this->isPage()
+            || (in_array($this->extension(), $inline, true) && ! in_array($this->extension(), self::NEVER_INLINE, true));
+    }
+
+    /** A web page, opened in its sandbox. */
+    public function isPage(): bool
+    {
+        return in_array($this->extension(), self::PAGES, true);
     }
 
     /**

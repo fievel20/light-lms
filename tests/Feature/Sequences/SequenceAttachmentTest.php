@@ -186,20 +186,41 @@ it('laisse le .env accepter une extension refusée par défaut, sauf si le .env 
     expect($both['refused'])->toContain('html');
 });
 
-it('fait toujours télécharger une page web acceptée, jamais l’ouvrir', function () {
+it('ouvre une page web acceptée dans le navigateur, isolée du site et de la session', function () {
     config([
         'attachments.accepted' => [...config('attachments.accepted'), 'html' => 'application/octet-stream'],
         'attachments.refused' => array_values(array_diff(config('attachments.refused'), ['html'])),
-        // Even listed here by mistake.
-        'attachments.inline' => [...config('attachments.inline'), 'html'],
     ]);
 
     $page = attachToSequence($this->sequence, 'exercice.html');
 
-    $this->get(route('sequences.attachments.show', [$this->sequence, $page]))
+    $response = $this->get(route('sequences.attachments.show', [$this->sequence, $page]))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/html; charset=utf-8')
+        ->assertHeader('Content-Disposition', 'inline; filename=exercice.html');
+
+    // Scripts run, but in an origin of their own: no allow-same-origin.
+    expect($response->headers->get('Content-Security-Policy'))
+        ->toStartWith('sandbox ')
+        ->toContain('allow-scripts')
+        ->not->toContain('allow-same-origin')
+        ->not->toContain('allow-top-navigation');
+});
+
+it('fait toujours télécharger un SVG accepté, jamais l’ouvrir', function () {
+    config([
+        'attachments.accepted' => [...config('attachments.accepted'), 'svg' => 'application/octet-stream'],
+        'attachments.refused' => array_values(array_diff(config('attachments.refused'), ['svg'])),
+        // Even listed here by mistake.
+        'attachments.inline' => [...config('attachments.inline'), 'svg'],
+    ]);
+
+    $drawing = attachToSequence($this->sequence, 'schema.svg');
+
+    $this->get(route('sequences.attachments.show', [$this->sequence, $drawing]))
         ->assertOk()
         ->assertHeader('Content-Type', 'application/octet-stream')
-        ->assertHeader('Content-Disposition', 'attachment; filename=exercice.html');
+        ->assertHeader('Content-Disposition', 'attachment; filename=schema.svg');
 });
 
 it('donne la liste des extensions acceptées aux pages du formateur seulement', function () {

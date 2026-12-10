@@ -11,7 +11,8 @@
 | On a server, without changing this file (it comes with each release):
 |   ATTACHMENTS_ACCEPTED="html,r"     adds accepted extensions; one that is
 |                                     refused below by default is let through
-|                                     (always downloaded, never opened)
+|                                     (web pages open in a sandbox, the rest
+|                                     is downloaded)
 |   ATTACHMENTS_REFUSED="zip"         adds refused extensions (wins over all)
 | in the .env file, then: php artisan config:cache
 |
@@ -64,8 +65,9 @@ return [
     ],
 
     /*
-    | Opened in the browser; every other file is downloaded. Web pages and
-    | scripts never are (SequenceAttachment::NEVER_INLINE), whatever this says.
+    | Opened in the browser; every other file is downloaded. Web pages
+    | (html, htm) always open, in a sandbox (SequenceAttachment::PAGES);
+    | SVG and scripts never do (NEVER_INLINE), whatever this says.
     */
     'inline' => ['pdf', 'txt', 'mp3', 'mp4'],
 
