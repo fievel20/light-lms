@@ -26,6 +26,7 @@
         wrapSelection,
     } from '@/lib/markdown';
     import type { TextEdit } from '@/lib/markdown';
+    import { copyCode } from '@/lib/copy-code';
     import { cn } from '@/lib/utils';
     import type { Icon } from '@/types/icon';
 
@@ -394,7 +395,7 @@
                 </p>
             {:else if html}
                 <!-- Rendered and escaped by the server (MarkdownRenderer). -->
-                <div class="markdown">{@html html}</div>
+                <div class="markdown" {@attach copyCode}>{@html html}</div>
             {:else}
                 <p class="text-sm text-muted-foreground">
                     L'aperçu s'affiche ici pendant que tu écris.

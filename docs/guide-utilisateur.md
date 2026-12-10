@@ -117,6 +117,7 @@ Menu **Séquences** (sur mobile : lien sous le titre de la page Promotions). Une
 - Les **emojis** (🎯 objectif, 🔥 difficulté…) se tapent directement dans le texte.
 - L'**aperçu** montre le rendu final pendant l'écriture : à côté de l'éditeur sur grand écran, dans l'onglet « Aperçu » sur mobile.
 - Les adresses web deviennent des liens, ouverts dans un nouvel onglet.
+- Un **bloc de code** (texte entre deux lignes ```) s'affiche tel quel, avec un bouton **Copier** en haut à droite : les apprenants copient la commande ou le code d'un clic. Le bouton apparaît aussi dans l'aperçu.
 - Les **icônes** s'insèrent avec le bouton 🙂 : d'abord les tiennes (menu **Icônes**, voir ci-dessous), puis les emojis courants (🎯 objectif, 🔥 difficulté, 💡 astuce, ⚠️ attention…).
 - Les **images** (JPEG, PNG, WebP ou GIF, 5 Mo maximum) s'ajoutent avec le bouton image, par glisser-déposer ou en **collant une capture** (Ctrl+V) dans l'éditeur. Il faut avoir enregistré la séquence une première fois. Elles ne sont visibles que par les personnes connectées.
 - Les **pièces jointes** (PDF, Word, Excel, PowerPoint, LibreOffice, texte, CSV, ZIP, MP3, MP4, scripts Python `.py` et carnets `.ipynb` ; 5 Mo maximum ; liste réglable, voir l'architecture) s'ajoutent avec le bouton trombone ou en glissant le fichier dans l'éditeur : un lien de téléchargement est inséré. Les apprenants les ouvrent depuis la séquence (les PDF et les pages HTML dans un nouvel onglet) ; comme les images, elles ne sont visibles que dans les séquences qui leur sont ouvertes.
@@ -225,6 +226,7 @@ Onglet **Parcours** (choix de la promotion s'il y en a plusieurs).
 
 - Chaque parcours de la promotion liste ses **séquences ouvertes**, dans l'ordre ; celles ouvertes depuis moins de 7 jours portent la mention **Nouveau**.
 - Une séquence masquée par le formateur n'apparaît pas, même avec son adresse.
+- Le bouton **Copier** d'un bloc de code copie son contenu, pour le coller dans un terminal ou un éditeur.
 - La page d'une séquence se lit sur téléphone : toucher une image l'agrandit, les liens s'ouvrent dans un nouvel onglet, et les boutons **Précédente / Suivante** passent d'une séquence ouverte à l'autre.
 - À la fin d'une séquence, le bouton **J'ai terminé** la valide : le formateur le voit, et la séquence porte une coche dans la liste (avec le compte « 2 / 5 terminées » par parcours). **Annuler** retire la validation en cas d'erreur. Dans une promotion archivée, on ne valide plus.
 

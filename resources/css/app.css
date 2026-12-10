@@ -362,15 +362,43 @@
             border-radius: var(--radius-sm);
             padding: 0.1em 0.35em;
         }
+        /* The code scrolls, not the block: the copy button stays in view. */
         & pre {
-            overflow-x: auto;
+            position: relative;
             background: var(--muted);
             border-radius: var(--radius);
-            padding: 0.75em 1em;
         }
         & pre code {
+            display: block;
+            overflow-x: auto;
             background: none;
-            padding: 0;
+            padding: 0.75em 1em;
+        }
+        & pre:has(> .copy-code) code {
+            padding-top: 2.5em;
+        }
+        & .copy-code {
+            position: absolute;
+            top: 0.375em;
+            right: 0.375em;
+            min-height: 2rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--background);
+            padding: 0.25em 0.75em;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--muted-foreground);
+            cursor: pointer;
+        }
+        & .copy-code:hover {
+            color: var(--foreground);
+        }
+        & .copy-code[data-copied='true'] {
+            border-color: var(--success);
+            color: var(--success-ink);
         }
         & img {
             max-width: 100%;
