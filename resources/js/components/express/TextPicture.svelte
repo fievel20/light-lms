@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { EMOJI_FONT } from '@/lib/emoji';
+    import { emojiFont } from '@/lib/emoji';
     import type { DrawnEmojis } from '@/lib/express';
     import { cn } from '@/lib/utils';
 
@@ -45,7 +45,7 @@
                 y={item.y}
                 text-anchor="middle"
                 font-size={emojis.size}
-                font-family={EMOJI_FONT}
+                font-family={emojiFont(item.emoji)}
                 fill="#0e0926">{item.emoji}</text
             >
         {/each}

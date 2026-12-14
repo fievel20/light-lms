@@ -14,8 +14,22 @@ const EMOJI = new RegExp(
 );
 
 /** The emoji fonts of Apple, Windows and Android, before any text font. */
-export const EMOJI_FONT =
+const DEVICE_FONTS =
     "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
+
+/** Two letters (France…), or a black flag and its tags (England…). */
+const COUNTRY_FLAG =
+    /^(?:[\u{1F1E6}-\u{1F1FF}]{2}|\u{1F3F4}[\u{E0020}-\u{E007F}]+)$/u;
+
+/**
+ * The fonts that draw an emoji: the device's, except for the country flags
+ * Windows does not have (font in app.css).
+ */
+export function emojiFont(emoji: string): string {
+    return COUNTRY_FLAG.test(emoji)
+        ? `'Twemoji All Flags', ${DEVICE_FONTS}`
+        : DEVICE_FONTS;
+}
 
 /** A text cut into plain parts and emojis. */
 export function emojiParts(text: string): { text: string; emoji: boolean }[] {
