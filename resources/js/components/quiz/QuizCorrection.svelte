@@ -2,6 +2,7 @@
     import Check from '@lucide/svelte/icons/check';
     import Clock from '@lucide/svelte/icons/clock';
     import X from '@lucide/svelte/icons/x';
+    import EmojiText from '@/components/quiz/EmojiText.svelte';
     import { letterTiles } from '@/lib/quiz';
     import type { CorrectedQuestion, Letter } from '@/lib/quiz';
     import { cn } from '@/lib/utils';
@@ -29,7 +30,7 @@
                 </span>
                 <div class="min-w-0 flex-1">
                     <p class="eyebrow">Question {index + 1}</p>
-                    <p class="font-medium">{question.question}</p>
+                    <p class="font-medium"><EmojiText text={question.question} /></p>
                     {#if question.answer === null}
                         <p
                             class="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground"
@@ -67,7 +68,7 @@
                                 letterTiles[letter as Letter],
                             )}>{letter}</span
                         >
-                        <span class="flex-1">{text}</span>
+                        <span class="flex-1"><EmojiText {text} /></span>
                         {#if isCorrect}
                             <span class="text-xs">Bonne réponse</span>
                         {:else if isChosen}

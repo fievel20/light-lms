@@ -13,6 +13,7 @@
     import ExpressSessionController from '@/actions/App/Http/Controllers/ExpressSessionController';
     import AppHead from '@/components/AppHead.svelte';
     import PageHeader from '@/components/design/PageHeader.svelte';
+    import EmojiText from '@/components/quiz/EmojiText.svelte';
     import { Button } from '@/components/ui/button';
     import { formatDate } from '@/lib/dates';
     import type { HostState } from '@/lib/express';
@@ -81,7 +82,7 @@
                     <li class="grid gap-3 surface p-4">
                         <p>
                             <span class="eyebrow">Q{item.position}</span>
-                            <span class="font-medium">{item.question}</span>
+                            <span class="font-medium"><EmojiText text={item.question} /></span>
                         </p>
                         <ul class="grid gap-2">
                             {#each Object.entries(item.choices) as [letter, text] (letter)}
@@ -99,7 +100,7 @@
                                                     class="size-4"
                                                 />{:else}{letter}{/if}</span
                                         >
-                                        <span class="min-w-0 flex-1">{text}</span>
+                                        <span class="min-w-0 flex-1"><EmojiText {text} /></span>
                                         <span class="figures">{count}</span>
                                     </div>
                                     <span
