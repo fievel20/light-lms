@@ -6,30 +6,12 @@ const SYMBOL =
 /**
  * One emoji as read, whatever it is made of: a flag, a digit in a box, a
  * symbol with its skin tone, several joined into one. Same rule as the
- * server's (TextImage::EMOJI).
+ * server's (EmojiImages::PATTERN).
  */
 const EMOJI = new RegExp(
     `([\\u{1F1E6}-\\u{1F1FF}]{2}|[0-9#*]\\uFE0F?\\u20E3|${SYMBOL}(?:\\u200D${SYMBOL})*)`,
     'u',
 );
-
-/** The emoji fonts of Apple, Windows and Android, before any text font. */
-const DEVICE_FONTS =
-    "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
-
-/** Two letters (France…), or a black flag and its tags (England…). */
-const COUNTRY_FLAG =
-    /^(?:[\u{1F1E6}-\u{1F1FF}]{2}|\u{1F3F4}[\u{E0020}-\u{E007F}]+)$/u;
-
-/**
- * The fonts that draw an emoji: the device's, except for the country flags
- * Windows does not have (font in app.css).
- */
-export function emojiFont(emoji: string): string {
-    return COUNTRY_FLAG.test(emoji)
-        ? `'Twemoji All Flags', ${DEVICE_FONTS}`
-        : DEVICE_FONTS;
-}
 
 /** A text cut into plain parts and emojis. */
 export function emojiParts(text: string): { text: string; emoji: boolean }[] {
@@ -38,4 +20,12 @@ export function emojiParts(text: string): { text: string; emoji: boolean }[] {
         .split(EMOJI)
         .map((part, index) => ({ text: part, emoji: index % 2 === 1 }))
         .filter((part) => part.text !== '');
+}
+
+/** The name of an emoji's image on the server (EmojiImages::key). */
+export function emojiKey(emoji: string): string {
+    return Array.from(emoji)
+        .map((character) => character.codePointAt(0)!.toString(16))
+        .filter((code) => code !== 'fe0e' && code !== 'fe0f')
+        .join('-');
 }

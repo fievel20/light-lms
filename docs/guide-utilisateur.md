@@ -139,7 +139,7 @@ Menu **Séquences** (sur mobile : lien sous le titre de la page Promotions). Une
 - Donne un **titre** et un **temps par question** (de 10 s à 5 min, ou sans limite).
 - **Ajoute les questions à la main** : énoncé, réponses A et B (C et D facultatives, pour un vrai/faux par exemple), et touche la **lettre de la bonne réponse**. Les flèches réordonnent les questions ; une question peut avoir une **image**.
 - Ou **colle un JSON** (`{"title": …, "questions": [{"question", "choice_a" … "choice_d", "correct": "a"…"d"}]}`) puis **Analyser** : la liste des questions reconnues et les erreurs s'affichent ; choisis **Ajouter à la suite** ou **Remplacer**.
-- Les **émojis** (👍, ❤️, drapeaux…) s'affichent dans les questions et les réponses, sur un petit fond blanc qui les garde lisibles sur toutes les tuiles ; de même dans les quiz express. Leur dessin dépend de l'appareil. Les drapeaux de pays (🇫🇷, et ceux d'Angleterre, d'Écosse et du pays de Galles dans les quiz) sont fournis avec l'application, car Windows ne les a pas.
+- Les **émojis** (👍, ❤️, drapeaux…) s'affichent dans les questions et les réponses, sur un petit fond blanc qui les garde lisibles sur toutes les tuiles ; de même dans les quiz express. Ce sont des images fournies par le serveur : les mêmes sur tous les téléphones et ordinateurs, drapeaux de pays compris.
 - Rien n'est enregistré avant **Enregistrer le quiz**, en bas de l'écran.
 - Écris `[Quizz]` (ou `[Quiz]`) **seul sur une ligne** dans le texte de la séquence : le bouton **Lancer le quiz** apparaît à cet endroit. Sans ce code, il apparaît à la fin de la séquence.
 - Sur la page de la séquence, **Tester le quiz** le lance sur place comme un apprenant, avec la correction à la fin ; rien n'est enregistré.

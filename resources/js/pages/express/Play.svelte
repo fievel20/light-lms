@@ -93,7 +93,6 @@
         {#if item.text_url}
             <TextPicture
                 src={item.text_url}
-                emojis={item.emojis}
                 scale={0.43}
             />
         {:else}
@@ -116,7 +115,6 @@
         <span class="min-w-0 flex-1">
             <TextPicture
                 src={choice.text_url}
-                emojis={choice.emojis}
                 scale={0.42}
             />
         </span>

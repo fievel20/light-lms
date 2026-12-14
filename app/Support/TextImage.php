@@ -18,25 +18,15 @@ class TextImage
         '/System/Library/Fonts/Supplemental/Arial Bold.ttf',
     ];
 
+    /** Changed with the drawing: caches keep the images by version. */
+    public const int VERSION = 3;
+
     /** Width at most and text size, in pixels, of a question and of a choice. */
     public const array QUESTION = [800, 44];
 
     public const array CHOICE = [640, 40];
 
-    /**
-     * One emoji as read, whatever it is made of: a flag (two letters, or a
-     * black flag and its tags), a digit in a box, a symbol with its skin
-     * tone, several joined into one (a family…). Same rule in emoji.ts.
-     */
-    private const string EMOJI = '/('
-        .'[\x{1F1E6}-\x{1F1FF}]{2}'
-        .'|[0-9#*]\x{FE0F}?\x{20E3}'
-        .'|(?:'.self::SYMBOL.')(?:\x{200D}(?:'.self::SYMBOL.'))*'
-        .')/u';
-
-    private const string SYMBOL = '(?:[\x{1F000}-\x{1FAFF}\x{231A}\x{231B}\x{2328}\x{23CF}\x{23E9}-\x{23F3}\x{23F8}-\x{23FA}\x{2600}-\x{27BF}\x{2B05}-\x{2B07}\x{2B1B}\x{2B1C}\x{2B50}\x{2B55}]'
-        .'|[\x{00A9}\x{00AE}\x{203C}-\x{3299}](?=\x{FE0F}))'
-        .'[\x{FE0E}\x{FE0F}]?[\x{1F3FB}-\x{1F3FF}]?[\x{E0020}-\x{E007F}]*';
+    public function __construct(private EmojiImages $emojis) {}
 
     public function available(): bool
     {
@@ -60,7 +50,8 @@ class TextImage
      * The text wrapped to the width at most, on a transparent background;
      * the image is no wider than its longest line, so pages can show all
      * the images at one scale (same text size, short answers included).
-     * Emojis are left blank: the page draws them there (see emojis()).
+     * The font has no emojis in colour: their images are pasted in, on a
+     * white backing (a black flag shows on the night tile too).
      *
      * @param  string  $color  hexadecimal, e.g. #0e0926
      */
@@ -79,7 +70,9 @@ class TextImage
         $ink = (int) imagecolorallocate($image, $red, $green, $blue);
 
         foreach ($layout['runs'] as $run) {
-            if (! $run['emoji']) {
+            if ($run['emoji']) {
+                $this->pasteEmoji($image, $run['text'], $run['x'], $run['y'], $size);
+            } else {
                 imagettftext($image, $size * 0.75, 0, $run['x'], $run['y'], $ink, $font, $run['text']);
             }
         }
@@ -91,34 +84,42 @@ class TextImage
     }
 
     /**
-     * Where the emojis go on the image of this text: the fonts GD draws
-     * with have none in colour, the reader's device does. Null without any.
-     *
-     * @return array{width: int, height: int, size: int, box: int, items: list<array{emoji: string, x: int, y: int}>}|null
+     * @param  int  $x  left of the emoji's place
+     * @param  int  $y  baseline of its line
      */
-    public function emojis(string $text, int $width, int $size): ?array
+    private function pasteEmoji(\GdImage $image, string $emoji, int $x, int $y, int $size): void
     {
-        if (preg_match(self::EMOJI, $text) !== 1) {
-            return null;
+        $source = imagecreatefromstring((string) $this->emojis->png(EmojiImages::key($emoji)));
+
+        if ($source === false) {
+            return;
         }
 
-        $layout = $this->layout($text, $this->requireFont(), $size, $width);
-        $items = [];
+        // The backing, drawn four times larger then reduced: smooth corners.
+        $width = $this->emojiWidth($size) - (int) round($size * 0.1);
+        $height = (int) round($size * 1.25);
+        $backing = imagecreatetruecolor(max(1, $width * 4), max(1, $height * 4));
+        imagealphablending($backing, false);
+        imagefill($backing, 0, 0, (int) imagecolorallocatealpha($backing, 255, 255, 255, 127));
+        $white = (int) imagecolorallocate($backing, 255, 255, 255);
+        [$right, $bottom, $radius] = [$width * 4 - 1, $height * 4 - 1, $size];
+        imagefilledrectangle($backing, $radius, 0, $right - $radius, $bottom, $white);
+        imagefilledrectangle($backing, 0, $radius, $right, $bottom - $radius, $white);
 
-        foreach ($layout['runs'] as $run) {
-            if ($run['emoji']) {
-                // x: left of its box; y: baseline of its line.
-                $items[] = ['emoji' => $run['text'], 'x' => $run['x'], 'y' => $run['y']];
-            }
+        foreach ([[$radius, $radius], [$right - $radius, $radius], [$radius, $bottom - $radius], [$right - $radius, $bottom - $radius]] as [$cornerX, $cornerY]) {
+            imagefilledellipse($backing, $cornerX, $cornerY, $radius * 2, $radius * 2, $white);
         }
 
-        return [
-            'width' => $layout['width'],
-            'height' => $layout['height'],
-            'size' => $size,
-            'box' => $this->emojiWidth($size),
-            'items' => $items,
-        ];
+        $left = $x + (int) round($size * 0.05);
+        $top = $y - (int) round($size * 0.97);
+        imagecopyresampled($image, $backing, $left, $top, 0, 0, $width, $height, $width * 4, $height * 4);
+
+        $side = (int) round($size * 1.05);
+        imagecopyresampled(
+            $image, $source,
+            $left + intdiv($width - $side, 2), $top + intdiv($height - $side, 2), 0, 0,
+            $side, $side, imagesx($source), imagesy($source),
+        );
     }
 
     private function requireFont(): string
@@ -164,8 +165,12 @@ class TextImage
     {
         $runs = [];
 
-        foreach (preg_split(self::EMOJI, $line, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY) ?: [] as $part) {
-            $runs[] = ['text' => $part, 'emoji' => preg_match(self::EMOJI, $part) === 1];
+        foreach (preg_split(EmojiImages::PATTERN, $line, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY) ?: [] as $part) {
+            // A symbol without an image is left to the font.
+            $runs[] = [
+                'text' => $part,
+                'emoji' => preg_match(EmojiImages::PATTERN, $part) === 1 && $this->emojis->has(EmojiImages::key($part)),
+            ];
         }
 
         return $runs;

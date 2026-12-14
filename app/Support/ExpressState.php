@@ -90,27 +90,24 @@ class ExpressState
 
     /**
      * A question on a phone: drawn as images, the text never sent (or sent
-     * as text when images cannot be drawn on this server). Only its emojis
-     * are, with their place on the image: the phone draws them itself.
+     * as text when images cannot be drawn on this server).
      *
      * @param  array{id: int, question: string, image_id: int|null, choices: array<string, string>, correct: string}  $question
      * @return array<string, mixed>
      */
     private function playerQuestion(ExpressSession $session, int $position, array $question, bool $images): array
     {
-        $text = fn (string $part) => route('express.play.text', [$session->code, $position, $part]);
+        $text = fn (string $part) => route('express.play.text', [$session->code, $position, $part, 'v' => TextImage::VERSION]);
 
         return [
             'position' => $position,
             'text' => $images ? null : $question['question'],
             'text_url' => $images ? $text('q') : null,
-            'emojis' => $images ? $this->textImage->emojis($question['question'], ...TextImage::QUESTION) : null,
             'image_url' => $question['image_id'] === null ? null : route('express.play.picture', [$session->code, $position]),
             'choices' => array_map(fn (string $letter) => [
                 'letter' => $letter,
                 'text' => $images ? null : $question['choices'][$letter],
                 'text_url' => $images ? $text($letter) : null,
-                'emojis' => $images ? $this->textImage->emojis($question['choices'][$letter], ...TextImage::CHOICE) : null,
             ], array_keys($question['choices'])),
         ];
     }

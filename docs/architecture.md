@@ -194,27 +194,28 @@ Points clés :
 
 ## Règles métier
 
-| Règle                                              | Où                                                                               |
-| -------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Valeurs admises d'une compétence                   | `Competency::acceptsValue()` / `allowedValues()`                                 |
-| Compétence acquise                                 | `Competency::isAcquiredWith()` — validation formateur seulement                  |
-| Écart / à examiner                                 | `App\Support\CompetencyCell`                                                     |
-| Inscription d'un apprenant                         | `App\Actions\Learners\EnrollLearner`                                             |
-| Import CSV                                         | `App\Actions\Learners\ImportLearners`                                            |
-| Création / modification d'une compétence           | `App\Actions\Frameworks\SaveCompetency`                                          |
-| Import JSON                                        | `App\Actions\Frameworks\ImportFramework`                                         |
-| Validation d'une compétence (formulaire et import) | `App\Validation\CompetencyRules`                                                 |
-| Enregistrement d'une évaluation                    | `App\Actions\Assessments\RecordAssessment`                                       |
-| Progression                                        | `App\Queries\PromotionProgress`, `LearnerCompetencies`, `LatestAssessments`      |
-| Compétences nouvellement acquises à fêter          | `App\Actions\Progress\PullCelebrations`                                          |
-| Séquences lisibles par un apprenant                | `Sequence::isReadableBy()`, `App\Queries\LearnerLearningPaths`                   |
-| Import d'un dossier de Markdown                    | `resources/js/lib/folder-import.ts` (lecture, liens), `SequenceImportController` |
-| Rendu Markdown sûr (HTML échappé, liens externes)  | `App\Support\MarkdownRenderer`                                                   |
-| Fil d'activité de l'apprenant                      | `App\Queries\LearnerActivity`                                                    |
-| Compte démo : création, remise à zéro              | `App\Actions\Demo\SaveDemoAccount`, `ResetDemoAccount`                           |
-| Quiz express : déroulé, arrivée, points            | `App\Actions\Express\ExpressGame`, `ExpressSession::pointsNow()`                 |
-| Quiz express : ce que lisent les écrans            | `App\Support\ExpressState` (projeté, téléphone)                                  |
-| Texte des questions en images, place des émojis    | `App\Support\TextImage` (GD + FreeType, `config/express.php`)                    |
+| Règle                                              | Où                                                                                                                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Valeurs admises d'une compétence                   | `Competency::acceptsValue()` / `allowedValues()`                                                                                                                                |
+| Compétence acquise                                 | `Competency::isAcquiredWith()` — validation formateur seulement                                                                                                                 |
+| Écart / à examiner                                 | `App\Support\CompetencyCell`                                                                                                                                                    |
+| Inscription d'un apprenant                         | `App\Actions\Learners\EnrollLearner`                                                                                                                                            |
+| Import CSV                                         | `App\Actions\Learners\ImportLearners`                                                                                                                                           |
+| Création / modification d'une compétence           | `App\Actions\Frameworks\SaveCompetency`                                                                                                                                         |
+| Import JSON                                        | `App\Actions\Frameworks\ImportFramework`                                                                                                                                        |
+| Validation d'une compétence (formulaire et import) | `App\Validation\CompetencyRules`                                                                                                                                                |
+| Enregistrement d'une évaluation                    | `App\Actions\Assessments\RecordAssessment`                                                                                                                                      |
+| Progression                                        | `App\Queries\PromotionProgress`, `LearnerCompetencies`, `LatestAssessments`                                                                                                     |
+| Compétences nouvellement acquises à fêter          | `App\Actions\Progress\PullCelebrations`                                                                                                                                         |
+| Séquences lisibles par un apprenant                | `Sequence::isReadableBy()`, `App\Queries\LearnerLearningPaths`                                                                                                                  |
+| Import d'un dossier de Markdown                    | `resources/js/lib/folder-import.ts` (lecture, liens), `SequenceImportController`                                                                                                |
+| Rendu Markdown sûr (HTML échappé, liens externes)  | `App\Support\MarkdownRenderer`                                                                                                                                                  |
+| Fil d'activité de l'apprenant                      | `App\Queries\LearnerActivity`                                                                                                                                                   |
+| Compte démo : création, remise à zéro              | `App\Actions\Demo\SaveDemoAccount`, `ResetDemoAccount`                                                                                                                          |
+| Quiz express : déroulé, arrivée, points            | `App\Actions\Express\ExpressGame`, `ExpressSession::pointsNow()`                                                                                                                |
+| Quiz express : ce que lisent les écrans            | `App\Support\ExpressState` (projeté, téléphone)                                                                                                                                 |
+| Texte des questions en images, émojis compris      | `App\Support\TextImage` (GD + FreeType, `config/express.php`)                                                                                                                   |
+| Émojis des quiz en images                          | `App\Support\EmojiImages` (Twemoji, `resources/emoji/twemoji-72.zip`, extension PHP zip), servies par `emoji.show` (`/emoji/{code}.png`, public, en cache) ; `EmojiText.svelte` |
 
 Détail des définitions :
 

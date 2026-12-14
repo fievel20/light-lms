@@ -60,7 +60,7 @@
 - **Protection** : saisie du nom et réponses limitées en nombre de requêtes par minute ; le code de session est aléatoire (6 caractères sans ambiguïté : pas de O/0 ni de I/1).
 - **Images** : mêmes règles que les images des séquences (5 Mo) ; servies aux participants de la session en cours seulement.
 - **Texte en images (US63)** : le serveur dessine chaque énoncé et chaque réponse en **image PNG** (police fournie avec l'application, retour à la ligne automatique, largeur fixe réduite à l'écran du téléphone). Le texte des questions et des réponses **n'est jamais envoyé** au téléphone, pas même dans la description de l'image. Les images sont créées au lancement de la session, à partir de sa copie des questions, puis gardées en cache. Celles d'une question ne sont servies qu'une fois la question lancée, aux seuls participants de la session.
-- **Limites du texte en images** : un lecteur d'écran ne peut pas lire la question ; les émojis sont dessinés par le téléphone lui-même, à la place laissée sur l'image (seuls eux lui sont envoyés, et rien ne les traduit) ; une extension qui traduit le contenu des images (lecture optique) reste possible. L'écran projeté, lui, reste en texte : c'est le navigateur du formateur.
+- **Limites du texte en images** : un lecteur d'écran ne peut pas lire la question ; les émojis sont dessinés dans l'image avec le reste du texte (images Twemoji) ; une extension qui traduit le contenu des images (lecture optique) reste possible. L'écran projeté, lui, reste en texte : c'est le navigateur du formateur.
 - **Serveur** : dessiner du texte demande l'extension PHP **GD avec FreeType**, à vérifier sur le VPS avant la mise en production.
 
 ## Modèle de données
