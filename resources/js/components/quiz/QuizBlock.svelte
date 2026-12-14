@@ -4,6 +4,7 @@
     import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
     import X from '@lucide/svelte/icons/x';
     import { onDestroy, tick } from 'svelte';
+    import EmojiText from '@/components/quiz/EmojiText.svelte';
     import QuizCorrection from '@/components/quiz/QuizCorrection.svelte';
     import { Spinner } from '@/components/ui/spinner';
     import { formatDate } from '@/lib/dates';
@@ -350,7 +351,7 @@
 
         <div class="rounded-lg bg-card p-4 sm:p-5">
             <p class="font-display text-lg font-bold sm:text-xl">
-                {question.question}
+                <EmojiText text={question.question} />
             </p>
             {#if question.image_url}
                 <img
@@ -378,7 +379,7 @@
                         class="grid size-10 shrink-0 place-items-center rounded-lg bg-white/25 font-display text-xl font-bold uppercase"
                         >{letter}</span
                     >
-                    <span>{text}</span>
+                    <span class="min-w-0"><EmojiText {text} /></span>
                 </button>
             {/each}
         </div>

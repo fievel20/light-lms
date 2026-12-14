@@ -47,13 +47,29 @@ export type HostState = Common & {
         | null;
 };
 
+/** Where the device draws the emojis of a drawn text, in image pixels. */
+export type DrawnEmojis = {
+    width: number;
+    height: number;
+    size: number;
+    // Width of an emoji's place; x is its left side, y the line's baseline.
+    box: number;
+    items: { emoji: string; x: number; y: number }[];
+};
+
 /** On a phone, text comes as images (text_url), or as text when not drawn. */
 export type PlayerQuestion = {
     position: number;
     text: string | null;
     text_url: string | null;
+    emojis: DrawnEmojis | null;
     image_url: string | null;
-    choices: { letter: Letter; text: string | null; text_url: string | null }[];
+    choices: {
+        letter: Letter;
+        text: string | null;
+        text_url: string | null;
+        emojis: DrawnEmojis | null;
+    }[];
 };
 
 export type PlayerState = Common & {

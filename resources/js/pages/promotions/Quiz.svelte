@@ -11,6 +11,7 @@
     import ArrowRight from '@lucide/svelte/icons/arrow-right';
     import AppHead from '@/components/AppHead.svelte';
     import PageHeader from '@/components/design/PageHeader.svelte';
+    import EmojiText from '@/components/quiz/EmojiText.svelte';
     import { formatDate } from '@/lib/dates';
     import type { AttemptLink } from '@/lib/quiz';
     import { cn, toUrl } from '@/lib/utils';
@@ -132,7 +133,7 @@
                     <div class="flex items-baseline justify-between gap-3">
                         <span class="min-w-0"
                             ><span class="eyebrow">Q{index + 1}</span>
-                            {question.question}</span
+                            <EmojiText text={question.question} /></span
                         >
                         <span class="shrink-0 figures text-sm font-semibold"
                             >{question.correct} / {question.answered}</span

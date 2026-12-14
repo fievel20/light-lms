@@ -214,7 +214,7 @@ Points clés :
 | Compte démo : création, remise à zéro              | `App\Actions\Demo\SaveDemoAccount`, `ResetDemoAccount`                           |
 | Quiz express : déroulé, arrivée, points            | `App\Actions\Express\ExpressGame`, `ExpressSession::pointsNow()`                 |
 | Quiz express : ce que lisent les écrans            | `App\Support\ExpressState` (projeté, téléphone)                                  |
-| Texte des questions en images                      | `App\Support\TextImage` (GD + FreeType, `config/express.php`)                    |
+| Texte des questions en images, place des émojis    | `App\Support\TextImage` (GD + FreeType, `config/express.php`)                    |
 
 Détail des définitions :
 

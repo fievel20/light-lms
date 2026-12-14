@@ -25,9 +25,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ExpressPlayController extends Controller
 {
-    /** Width of the drawn text, in pixels, and its size; shown smaller on a phone. */
-    private const array TEXT_SIZES = ['q' => [800, 44], 'choice' => [640, 40]];
-
     /** Ink of the drawn text: dark on the white question, as the tiles need. */
     private const array TEXT_COLORS = ['q' => '#0e0926', 'a' => '#ffffff', 'b' => '#ffffff', 'c' => '#15093a', 'd' => '#0e0926'];
 
@@ -113,10 +110,10 @@ class ExpressPlayController extends Controller
         $question = $this->visibleQuestion($request, $session, $position);
 
         $text = $part === 'q' ? $question['question'] : ($question['choices'][$part] ?? abort(404));
-        [$width, $size] = self::TEXT_SIZES[$part === 'q' ? 'q' : 'choice'];
+        [$width, $size] = $part === 'q' ? TextImage::QUESTION : TextImage::CHOICE;
 
         $disk = Storage::disk(ExpressImage::DISK);
-        $path = ExpressSession::directory($session->id)."/{$position}-{$part}.png";
+        $path = ExpressSession::directory($session->id)."/{$position}-{$part}-2.png";
 
         if (! $disk->exists($path)) {
             abort_unless($images->available(), 404);

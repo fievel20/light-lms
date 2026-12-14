@@ -10,6 +10,7 @@
     import { toast } from 'svelte-sonner';
     import AppHead from '@/components/AppHead.svelte';
     import CountdownRing from '@/components/express/CountdownRing.svelte';
+    import EmojiText from '@/components/quiz/EmojiText.svelte';
     import { Spinner } from '@/components/ui/spinner';
     import { Countdown, expressTiles, poll, send } from '@/lib/express';
     import type { HostState } from '@/lib/express';
@@ -214,8 +215,8 @@
                     </p>
                     <CountdownRing {left} total={game.seconds} class="size-24 text-3xl" />
                 </div>
-                <h1 class="font-display text-3xl font-bold lg:text-5xl">
-                    {game.question.question}
+                <h1 class="font-display text-3xl font-bold lg:text-5xl lg:leading-tight">
+                    <EmojiText text={game.question.question} />
                 </h1>
                 {#if game.question.image_url}
                     <img
@@ -236,7 +237,7 @@
                                 class="grid size-14 shrink-0 place-items-center rounded-xl bg-white/25 font-display text-3xl font-bold uppercase"
                                 >{letter}</span
                             >
-                            {text}
+                            <span class="min-w-0 flex-1"><EmojiText {text} /></span>
                         </div>
                     {/each}
                 </div>
@@ -305,8 +306,8 @@
             <p class="font-display text-3xl font-bold">
                 Correction · question {correction.position} / {game.total}
             </p>
-            <h1 class="font-display text-3xl font-bold lg:text-5xl">
-                {correction.question}
+            <h1 class="font-display text-3xl font-bold lg:text-5xl lg:leading-tight">
+                <EmojiText text={correction.question} />
             </h1>
             {#if correction.image_url}
                 <img
@@ -330,7 +331,7 @@
                             class="grid size-14 shrink-0 place-items-center rounded-xl bg-white/25 font-display text-3xl font-bold uppercase"
                             >{#if right}<Check class="size-8" />{:else}{letter}{/if}</span
                         >
-                        <span class="min-w-0 flex-1">{text}</span>
+                        <span class="min-w-0 flex-1"><EmojiText text={text} /></span>
                         <span class="figures text-3xl font-bold" title="Réponses données"
                             >{correction.counts[letter as Letter] ?? 0}</span
                         >

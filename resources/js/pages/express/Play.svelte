@@ -10,6 +10,7 @@
     import CountdownRing from '@/components/express/CountdownRing.svelte';
     import TextPicture from '@/components/express/TextPicture.svelte';
     import InputError from '@/components/InputError.svelte';
+    import EmojiText from '@/components/quiz/EmojiText.svelte';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
     import { Spinner } from '@/components/ui/spinner';
@@ -90,9 +91,15 @@
     <!-- Drawn by the server: the browser has no text to translate. -->
     <div class="rounded-xl bg-white p-4 text-[#0e0926] shadow-sm" translate="no">
         {#if item.text_url}
-            <TextPicture src={item.text_url} scale={0.43} />
+            <TextPicture
+                src={item.text_url}
+                emojis={item.emojis}
+                scale={0.43}
+            />
         {:else}
-            <p class="font-display text-lg font-bold">{item.text}</p>
+            <p class="font-display text-lg font-bold">
+                <EmojiText text={item.text ?? ''} />
+            </p>
         {/if}
         {#if item.image_url}
             <img
@@ -107,10 +114,16 @@
 {#snippet choiceText(choice: PlayerQuestion['choices'][number])}
     {#if choice.text_url}
         <span class="min-w-0 flex-1">
-            <TextPicture src={choice.text_url} scale={0.42} />
+            <TextPicture
+                src={choice.text_url}
+                emojis={choice.emojis}
+                scale={0.42}
+            />
         </span>
     {:else}
-        <span class="min-w-0 flex-1 text-left">{choice.text}</span>
+        <span class="min-w-0 flex-1 text-left"
+            ><EmojiText text={choice.text ?? ''} /></span
+        >
     {/if}
 {/snippet}
 
