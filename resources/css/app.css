@@ -17,15 +17,6 @@
     font-display: swap;
     unicode-range: U+1F1E6-1F1FF;
 }
-/* With England, Scotland and Wales too, for a flag on its own (emoji.ts):
-   in running text, this range would break the pirate flag. */
-@font-face {
-    font-family: 'Twemoji All Flags';
-    src: url('../fonts/TwemojiCountryFlags.woff2') format('woff2');
-    font-display: swap;
-    unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E007F;
-}
-
 /*
   Light LMS "lab" identity: paper background, indigo ink, hairline ink
   rules instead of shadows, acid lime for the main action and "acquired",

@@ -113,7 +113,7 @@ class ExpressPlayController extends Controller
         [$width, $size] = $part === 'q' ? TextImage::QUESTION : TextImage::CHOICE;
 
         $disk = Storage::disk(ExpressImage::DISK);
-        $path = ExpressSession::directory($session->id)."/{$position}-{$part}-2.png";
+        $path = ExpressSession::directory($session->id)."/{$position}-{$part}-".TextImage::VERSION.'.png';
 
         if (! $disk->exists($path)) {
             abort_unless($images->available(), 404);

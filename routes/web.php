@@ -3,6 +3,7 @@
 use App\Http\Controllers\CompetencyController;
 use App\Http\Controllers\CurrentPromotionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmojiController;
 use App\Http\Controllers\ExpressImageController;
 use App\Http\Controllers\ExpressPlayController;
 use App\Http\Controllers\ExpressQuizController;
@@ -38,6 +39,12 @@ use App\Http\Controllers\TrainerLearnerController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => to_route(auth()->check() ? 'dashboard' : 'login'))->name('home');
+
+// Emojis of the quizzes, as images: public and cached, no session needed.
+Route::get('emoji/{key}.png', EmojiController::class)
+    ->where('key', '[0-9a-f-]+')
+    ->withoutMiddleware('web')
+    ->name('emoji.show');
 
 // Quiz express: participants join without an account (QR code or code typed).
 Route::get('q', [ExpressPlayController::class, 'find'])->name('express.play.find');
